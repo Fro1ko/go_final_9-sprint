@@ -3,50 +3,52 @@ package main
 // Пишите тесты в этом файле
 import (
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
-	t.Run("valid size", func(t *testing.T) {
-		size := 10
-		elements := generateRandomElements(size)
-		if len(elements) != size {
-			t.Errorf("Expected size %d, got %d", size, len(elements))
-		}
-	})
+	tests := []struct {
+		name     string
+		size     int
+		expected bool
+	} {
+		{"valid size", 10, false},
+		{"zero size", 0, true},
+		{"negative size", -1, true},
+		{"size 1", 1, false},
+	}
 
-	t.Run("zero or negative size", func(t *testing.T) {
-		for _, size := range []int{0, -1} {
-			if got := generateRandomElements(size); got != nil {
-				t.Errorf("generateRandomElements(%d) = %v, want nil", size, got)
+	for _, v := range tests {
+		t.Run(v.name, func(t *testing.T) {
+			elements := generateRandomElements(v.size)
+
+			if v.expected {
+				assert.Nil(t, elements, "should return nil for non-positive size")
+				return
 			}
-		}
-	})
+			assert.Len(t, elements, v.size, "slice length should match requested size")
+		})
+	}
 
-	t.Run("size 1", func(t *testing.T) {
-		elements := generateRandomElements(1)
-		if len(elements) != 1 {
-			t.Errorf("Expected size 1, got %d", len(elements))
-		}
-	})
 }
 
 func TestMaximum(t *testing.T) {
-	t.Run("empty slice", func(t *testing.T) {
-		if got := maximum([]int{}); got != 0 {
-			t.Errorf("maximum([]int{}) = %d, want 0", got)
-		}
-	})
 
-	t.Run("single element", func(t *testing.T) {
-		if got := maximum([]int{5}); got != 5 {
-			t.Errorf("maximum([]int{5}) = %d, want 5", got)
-		}
-	})
+	tests := []struct {
+		name     string
+		data     []int
+		expected int
+	} {
+		{"empty slice", []int{}, 0},
+		{"single element", []int{5}, 5},
+		{"multiple elements", []int{1,3,2,5,4}, 5},
+	}
 
-	t.Run("multiple elements", func(t *testing.T) {
-		data := []int{1, 3, 2, 5, 4}
-		if got := maximum(data); got != 5 {
-			t.Errorf("maximum(%v) = %d, want 5", data, got)
-		}
-	})
+	for _, v := range tests {
+		t.Run(v.name, func(t *testing.T) {
+			got := maximum(v.data)
+			assert.Equal(t, v.expected, got, "maximum(%v)", v.data)
+		})
+	}
 }

@@ -22,7 +22,7 @@ func generateRandomElements(size int) []int {
 	
 	numbers:= make([]int, size)
 	for i := range numbers {
-    numbers[i] = rand.Intn(10000)
+    numbers[i] = rand.Int()
 }
 
 	return numbers
@@ -52,7 +52,6 @@ func maxChunks(data []int) int {
 
 	var wg sync.WaitGroup
 	sliceMaxNumbers := make([]int, CHUNKS)
-	sliceMaxNumbers[0] = 0
 	dataLen := len(data)
 	chunkSize := dataLen / CHUNKS
 
@@ -66,21 +65,12 @@ func maxChunks(data []int) int {
 		
 		go func(chunk []int) {
 			defer wg.Done()
-			for j := 0; j < len(chunk); j++ {
-				if chunk[j] > sliceMaxNumbers[i] {
-					sliceMaxNumbers[i] = chunk[j]
-				}
-		}
+			sliceMaxNumbers[i] = maximum(chunk)
 	}(data[start:end])
-	wg.Wait()
-	}
-	max := sliceMaxNumbers[0]
-	for i := 1; i < CHUNKS; i++ {
-		if sliceMaxNumbers[i] > max {
-			max = sliceMaxNumbers[i]
-		}
-	}
-	return max
+}
+wg.Wait()
+	
+	return maximum(sliceMaxNumbers)
 }
 
 func main() {
